@@ -75,3 +75,33 @@ def analyze_parcel(parcel: ParcelRequest):
         "usable_acres": round(usable_acres, 2),
         "recommendations": recommendations
     }
+from fastapi.responses import FileResponse
+import geopandas as gpd
+from shapely.geometry import Point, Polygon
+
+@app.get("/download-template")
+def download_template():
+    gpkg_path = "/tmp/land_survey.gpkg"
+
+    # 1. Parcel Boundary (Polygon)
+    gpd.GeoDataFrame(
+        {"parcel_id": ["SAMPLE-001"], "owner_name": [""]},
+        geometry=[Polygon([(-83.01, 36.40), (-83.00, 36.40), (-83.00, 36.41), (-83.01, 36.41)])],
+        crs="EPSG:4326"
+    ).to_file(gpkg_path, layer="parcel_boundary", driver="GPKG")
+
+    # 2. Field Pins (Point)
+    gpd.GeoDataFrame(
+        {"feature_type": ["Water Source"], "water_detail": ["Spring"], "notes": [""]},
+        geometry=[Point(-83.005, 36.405)],
+        crs="EPSG:4326"
+    ).to_file(gpkg_path, layer="field_pins", driver="GPKG")
+
+    # 3. Constraint Zones (Polygon)
+    gpd.GeoDataFrame(
+        {"constraint_type": ["Wet Spot"], "calculated_acres": [0.0], "notes": [""]},
+        geometry=[Polygon([(-83.006, 36.404), (-83.004, 36.404), (-83.004, 36.406), (-83.006, 36.406)])],
+        crs="EPSG:4326"
+    ).to_file(gpkg_path, layer="constraint_zones", driver="GPKG")
+
+    return FileResponse(gpkg_path, filename="land_survey.gpkg")
