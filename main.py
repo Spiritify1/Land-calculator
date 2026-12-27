@@ -73,8 +73,8 @@ def analyze_parcel(parcel: ParcelRequest):
         "dominant_soil": soil_type,
         "total_acres": parcel.total_acres,
         "usable_acres": round(usable_acres, 2),
-        "recommendations": recommendations
-    }
+        "recommendations": recommendations}
+
 from fastapi.responses import FileResponse
 import geopandas as gpd
 from shapely.geometry import Point, Polygon
